@@ -33,6 +33,7 @@ button:disabled{cursor:default;opacity:.5}
 <body>
 <style>
 header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+#bar{flex-direction:column;gap:10px}#bar h1{text-align:center}#nav{width:100%;max-width:360px}
 h1{font-size:24px}
 header .seg button{padding-inline:12px}
 #top{display:grid;gap:18px;justify-items:center}
@@ -43,12 +44,12 @@ header .seg button{padding-inline:12px}
 @keyframes idle{to{transform:rotate(360deg)}}
 #pin{position:absolute;top:-7px;left:50%;width:18px;margin-left:-9px}
 #ctl{width:100%;max-width:360px;display:grid;gap:10px}
-@media(max-height:640px){#wheelbox{width:104px}#top{gap:12px}header{padding-block:8px}}
+@media(max-height:640px){#wheelbox{width:72px}#top{gap:12px}header{padding-block:8px}}
 #ctl p{margin:0;text-align:center;font-size:15px}
 </style>
 <div class="wrap">
 <header id="bar"><h1>גלגל מאכל</h1>
-<nav class="seg" id="nav" hidden aria-label="מסכים"><button id="nav-draw" aria-pressed="true">הגרלה</button><button id="nav-items" aria-pressed="false">מרכיבים</button></nav></header>
+<nav class="seg" id="nav" hidden aria-label="מסכים"><button id="nav-draw" aria-pressed="true">הגרלה</button><button id="nav-items" aria-pressed="false">מרכיבים</button><button id="nav-team" aria-pressed="false" hidden>הזמנות</button></nav></header>
 <style>
 #gate{display:grid;justify-items:center;gap:14px;text-align:center;padding-top:9vh}
 #gate img{width:148px;height:148px;animation:idle 30s linear infinite!important}
@@ -110,16 +111,23 @@ input[type=text],input[type=search]{min-height:42px;border:1px solid var(--line)
 <input type="search" id="find" placeholder="חיפוש ברשימה" aria-label="חיפוש ברשימה">
 <div id="list"></div>
 <style>
-#team,#me{background:var(--card);border-radius:11px;padding:12px;display:grid;gap:8px}
-#team h3{font-size:18px}#team ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#v-team{display:grid;gap:12px;max-width:360px;margin:auto}
+#send div{display:flex;gap:8px}#send a{border-radius:9px;font-weight:600;text-decoration:none;display:grid;place-items:center;padding-inline:10px;flex:1}#send button{flex:1}
+#me{max-width:360px;margin:20px auto 0}
+#team,#send,#me{background:var(--card);border-radius:11px;padding:12px;display:grid;gap:8px}
+#team h3,#send h3{font-size:18px}#team ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
 #team li,#me{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
 #team form{display:flex;gap:8px}#team input{min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:4px 12px;width:100%}
-#team p{margin:0;font-size:14px}#team form button{background:var(--red);color:var(--onred)}
+#team p,#send p{margin:0;font-size:14px}#team form button{background:var(--red);color:var(--onred)}
 #me{font-size:14px}#me button{border:1px solid var(--line)}
 </style>
-<section id="team" hidden><h3>מי יכול להיכנס</h3><p>רק חשבונות שמופיעים כאן, וחשבון הניהול שלך, יכולים להגריל ולערוך.</p><ul id="team-list"></ul><form id="team-add"><input type="email" id="team-mail" dir="ltr" required placeholder="name@gmail.com" aria-label="כתובת מייל להוספה" autocomplete="off"><button>הוסף</button></form></section>
-<div id="me"><bdi dir="ltr" id="me-mail"></bdi><button id="logout">יציאה</button></div>
 </main>
+<main id="v-team" hidden><section id="team"><h3>מי יכול להיכנס</h3>
+<p>מוסיפים כתובת <bdi dir="ltr">Gmail</bdi>, והחשבון מקבל מיד הרשאה להגריל ולערוך מרכיבים.</p>
+<form id="team-add"><input type="email" id="team-mail" dir="ltr" required placeholder="name@gmail.com" aria-label="כתובת מייל להוספה" autocomplete="off"><button>הוסף</button></form>
+<ul id="team-list"></ul></section>
+<section id="send"><h3>שליחת הקישור</h3><p>ההוספה לא שולחת הודעה. את הקישור שולחים מכאן.</p><div><a id="wa" class="go" target="_blank" rel="noopener">שליחה בוואטסאפ</a><button id="copy" class="swap">העתקת ההזמנה</button></div></section></main>
+<div id="me" hidden><bdi dir="ltr" id="me-mail"></bdi><button id="logout">יציאה</button></div>
 </div>
 <div id="toast" role="status" hidden><span></span><button>בטל</button></div>
 <script>
@@ -211,9 +219,10 @@ $('add').onsubmit=e=>{e.preventDefault();const name=norm($('add-name').value);if
 const toast=(t,back)=>{clearTimeout(toastT);undo=back;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.hidden=!back;$('toast').hidden=false;toastT=setTimeout(()=>$('toast').hidden=true,6000)};
 $('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undo?.()};
 
-let inside=false;
-const show=v=>{if(!inside)return;view=v;for(const k of['draw','items']){$('v-'+k).hidden=k!==v;$('nav-'+k).setAttribute('aria-pressed',k===v)}if(v==='items')renderList()};
-const route=()=>show(location.hash==='#items'?'items':'draw');
+let inside=false,boss=false;
+const show=v=>{if(!inside)return;view=v;if(v==='team'&&!boss)v=view='draw';$('me').hidden=v==='draw';for(const k of['draw','items','team']){$('v-'+k).hidden=k!==v;$('nav-'+k).setAttribute('aria-pressed',k===v)}if(v==='items')renderList()};
+const route=()=>show({'#items':'items','#team':'team'}[location.hash]||'draw');
+$('nav-team').onclick=()=>{location.hash='team';show('team')};
 $('nav-draw').onclick=()=>{location.hash='draw';show('draw')};$('nav-items').onclick=()=>{location.hash='items';show('items')};
 addEventListener('hashchange',route);
 
@@ -234,10 +243,10 @@ render();
 
 // ----- כניסה ושמירה משותפת (fb.js עוטף את Firebase)
 const say=t=>{status=t;if(view==='items')renderList()};
-const gate=(msg,login,sw)=>{inside=false;for(const k of['v-draw','v-items','nav'])$(k).hidden=true;$('gate').hidden=false;$('gate-msg').textContent=msg;$('login').hidden=!login;$('switch').hidden=!sw};
+const gate=(msg,login,sw)=>{inside=false;boss=false;for(const k of['v-draw','v-items','v-team','me','nav'])$(k).hidden=true;$('gate').hidden=false;$('gate-msg').textContent=msg;$('login').hidden=!login;$('switch').hidden=!sw};
 let stops=[];
 const enter=(fb,user)=>{
- stops.forEach(f=>f());stops=[];db=fb;canWrite=true;inside=true;$('gate').hidden=true;$('nav').hidden=false;$('me-mail').textContent=user.email;$('team').hidden=true;
+ stops.forEach(f=>f());stops=[];db=fb;canWrite=true;inside=true;$('gate').hidden=true;$('nav').hidden=false;$('me-mail').textContent=user.email;boss=false;$('nav-team').hidden=true;
  render();route();
  stops.push(fb.collection('items').onSnapshot(s=>{
   const m=new Map();for(const x of s.docs){const v=x.data();if(v&&typeof v.name==='string'&&(v.cat==='meal'||v.cat==='sweet'))m.set(x.id,{cat:v.cat,name:v.name,fruit:!!v.fruit,off:!!v.off,del:!!v.del})}
@@ -246,11 +255,14 @@ const enter=(fb,user)=>{
   if(!r||!Array.isArray(r.items)||(recs[id]?.at||0)>=r.at)return;
   recs[id]={mode:r.mode==='single'?'single':'both',cat:r.cat,items:r.items.map(String),swap:r.swap||null,at:r.at};sel[id]=null;keep('gm-recs',recs);render()},()=>{}));
  // רק לחשבון הניהול מותר לקרוא את הרשימה הזו, לכן הצלחה פירושה הרשאת ניהול
- stops.push(fb.collection('members').onSnapshot(s=>{$('team').hidden=false;
-  $('team-list').innerHTML=s.docs.map(x=>`<li><bdi dir="ltr">${esc(x.id)}</bdi><button class="del" data-m="${esc(x.id)}">הסר</button></li>`).join('')||'<li>עוד לא נוספו חשבונות.</li>'},()=>{$('team').hidden=true}));
+ stops.push(fb.collection('members').onSnapshot(s=>{if(!boss){boss=true;$('nav-team').hidden=false;route()}
+  $('team-list').innerHTML=s.docs.map(x=>`<li><bdi dir="ltr">${esc(x.id)}</bdi><button class="del" data-m="${esc(x.id)}">הסר</button></li>`).join('')||'<li>עוד לא נוספו חשבונות.</li>'},()=>{boss=false;$('nav-team').hidden=true;if(view==='team')show('draw')}));
 };
+const INVITE='הוזמנת לגלגל מאכל, הגרלת מרכיבים לאתגר בישול ואפייה. פותחים ב-Chrome, נכנסים עם חשבון ה-Gmail שלך, ובתפריט בוחרים "התקנת האפליקציה":\n'+location.origin+location.pathname;
+$('wa').href='https://wa.me/?text='+encodeURIComponent(INVITE);
+$('copy').onclick=()=>navigator.clipboard.writeText(INVITE).then(()=>toast('ההזמנה הועתקה'),()=>toast('ההעתקה נכשלה'));
 $('team-add').onsubmit=e=>{e.preventDefault();const m=$('team-mail').value.trim().toLowerCase();if(!m)return;
- db.doc('members/'+m).set({added:Date.now()}).then(()=>toast('החשבון אושר'),()=>toast('ההוספה נכשלה'));$('team-mail').value=''};
+ db.doc('members/'+m).set({added:Date.now()}).then(()=>toast('החשבון אושר. עכשיו אפשר לשלוח את הקישור.'),()=>toast('ההוספה נכשלה'));$('team-mail').value=''};
 $('team-list').onclick=e=>{const m=e.target.dataset.m;if(m)db.doc('members/'+m).delete().then(()=>toast('החשבון הוסר'),()=>toast('ההסרה נכשלה'))};
 import('./fb.js').then(({fb})=>{
  $('login').onclick=()=>fb.login().catch(e=>{if(!/popup-closed|cancelled/.test(e.code||''))$('gate-msg').textContent='הכניסה לא הצליחה. נסו שוב.'});
