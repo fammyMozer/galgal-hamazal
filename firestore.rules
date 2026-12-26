@@ -1,0 +1,16 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function mail() { return request.auth.token.email.lower(); }
+    function known() { return request.auth != null && request.auth.token.email_verified; }
+    // בקונסולה מופיעה כאן כתובת חשבון הניהול. היא לא נשמרת במאגר הציבורי.
+    function owner() { return known() && mail() == 'OWNER_EMAIL'; }
+    function member() { return owner() || (known() && exists(/databases/$(database)/documents/members/$(mail()))); }
+    match /members/{id} {
+      allow get: if owner() || (known() && mail() == id);
+      allow list, write: if owner();
+    }
+    match /items/{id} { allow read, write: if member(); }
+    match /challenge/{id} { allow read, write: if member(); }
+  }
+}

@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>גלגל מאכל</title>
+<meta name="description" content="הגרלת מרכיבים לאתגר בישול ואפייה">
+<meta name="theme-color" content="#ffcd38">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffcd38,#2b0f27);--ink:light-dark(#35102e,#fff0d6);--card:light-dark(#fffaf0,#431c3d);--red:light-dark(#c81f3a,#ff6b78);--onred:light-dark(#fff,#2b0f27);--line:light-dark(#35102e33,#fff0d63d);--soft:light-dark(#ffe9a6,#5a2a52)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 Assistant,Arial,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Secular One",Assistant,Arial,sans-serif;font-weight:400;line-height:1.1;margin:0}
+button,input{font:inherit;color:inherit}
+button{min-height:44px;border:0;border-radius:9px;background:none;cursor:pointer;padding:4px 12px;font-weight:600}
+button:disabled{cursor:default;opacity:.5}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.go{background:var(--red);color:var(--onred);min-height:44px;padding-inline:28px;justify-self:center}
+.seg{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px}
+.seg button{background:var(--card);border:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.wrap{max-width:660px;margin:auto;padding:0 16px 40px}
+@media(hover:hover) and (pointer:fine){button,.go{min-height:36px}button:not(:disabled):hover{filter:brightness(.94)}}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:12px}
+h1{font-size:24px}
+header .seg button{padding-inline:12px}
+#top{display:grid;gap:18px;justify-items:center}
+#wheelbox{position:relative;width:148px;margin-top:6px;aspect-ratio:1}
+#wheel{width:100%;height:100%;display:block;transition:transform 3.2s cubic-bezier(.2,.75,.15,1)!important}
+#idle{width:100%;height:100%;animation:idle 45s linear infinite}
+@keyframes idle{to{transform:rotate(360deg)}}
+#pin{position:absolute;top:-7px;left:50%;width:18px;margin-left:-9px}
+#ctl{width:100%;max-width:360px;display:grid;gap:10px}
+@media(max-height:640px){#wheelbox{width:104px}#top{gap:12px}header{padding-block:8px}}
+#ctl p{margin:0;text-align:center;font-size:15px}
+</style>
+<div class="wrap">
+<header id="bar"><h1>גלגל מאכל</h1>
+<nav class="seg" id="nav" hidden aria-label="מסכים"><button id="nav-draw" aria-pressed="true">הגרלה</button><button id="nav-items" aria-pressed="false">מרכיבים</button></nav></header>
+<style>
+#gate{display:grid;justify-items:center;gap:14px;text-align:center;padding-top:9vh}
+#gate img{width:148px;height:148px;animation:idle 45s linear infinite}
+#gate p{margin:0;max-width:320px}
+</style>
+<main id="gate"><img src="icons/wheel.svg" alt=""><p id="gate-msg" role="status">טוען...</p><button class="go" id="login" hidden>כניסה עם <bdi dir="ltr">Google</bdi></button><button id="switch" hidden>החלפת חשבון</button></main>
+<main id="v-draw" hidden>
+<div id="top">
+<div id="wheelbox"><div id="idle"><svg id="wheel" viewBox="-110 -110 220 220" role="img" aria-label="גלגל הגרלה עם ציורי מאכלים"></svg></div>
+<svg id="pin" viewBox="0 0 34 44" aria-hidden="true"><path d="M17 43 3 17a14 14 0 1 1 28 0Z" fill="#35102e"/><circle cx="17" cy="15" r="5" fill="#fffaf0"/></svg></div>
+<div id="ctl">
+<div class="seg" id="mode" aria-label="למי מגרילים"></div>
+<div class="seg" id="cat" aria-label="מה מכינים"></div>
+<button class="go" id="go">הגרל</button>
+<p id="hint"></p>
+<button class="go" id="new" hidden>אתגר חדש</button>
+</div></div>
+<style>
+#people{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-width:360px;margin:16px auto 0}
+
+.p{background:var(--card);border-radius:14px;padding:10px 8px;display:grid;gap:10px;align-content:start}
+.p header{padding:0;min-height:26px}.p h2{font-size:20px}
+.p .seg{gap:5px}.p .seg button{padding-inline:0;font-size:15px}.p .seg button[aria-pressed=false]{background:var(--soft)}.p .go{padding-inline:14px}
+.tag{background:var(--red);color:var(--onred);border-radius:99px;padding:1px 11px;font-size:14px;font-weight:600}
+.p ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.ing{width:100%;padding-inline:9px;min-height:44px;background:var(--soft);text-align:start;line-height:1.2;overflow-wrap:anywhere;opacity:1!important}
+.ing small{display:block;font-size:13px;font-weight:400}
+.ing[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.empty{min-height:44px;border:1px dashed var(--line);border-radius:9px}
+.swap{border:1px solid var(--ink);width:100%}
+.p p{margin:0;font-size:14px}
+</style>
+<section id="people" aria-live="polite"></section>
+</main>
+<style>
+#v-items{display:grid;gap:12px}
+#add{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=text],input[type=search]{min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--card);padding:4px 12px;width:100%}
+#add input[type=text]{flex:1 1 180px;width:auto}
+#add label{display:flex;align-items:center;gap:8px;min-height:44px}
+#add input[type=checkbox]{width:18px;height:18px;accent-color:var(--red)}
+#add button{background:var(--red);color:var(--onred);min-height:42px}
+#note{margin:0}
+#list h3{font-size:18px;margin:10px 0 6px}
+#list ul{list-style:none;margin:0;padding:0;display:grid;gap:6px;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr))}
+#list li{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:9px;padding:2px 12px 2px 3px}
+#list li span{flex:1}
+#list li.off span{text-decoration:line-through;opacity:.65}
+.sea{font-size:14px;background:var(--soft);padding-inline:10px}
+.off .sea{background:var(--ink);color:var(--bg)}
+.del{font-size:14px;color:var(--red);padding-inline:10px;border:1px solid var(--line)}
+#toast{position:fixed;inset:auto 16px 16px;max-width:460px;margin:auto;background:var(--ink);color:var(--bg);border-radius:11px;padding:4px 14px;display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:48px}
+#toast button{text-decoration:underline}
+</style>
+<main id="v-items" hidden>
+<div class="seg" id="tab" aria-label="רשימה"></div>
+<p id="note" role="status"></p>
+<form id="add" hidden><input type="text" id="add-name" maxlength="40" placeholder="מרכיב חדש" aria-label="מרכיב חדש" autocomplete="off"><label id="add-fl"><input type="checkbox" id="add-fruit"> פרי</label><button>הוסף</button></form>
+<input type="search" id="find" placeholder="חיפוש ברשימה" aria-label="חיפוש ברשימה">
+<div id="list"></div>
+<style>
+#team,#me{background:var(--card);border-radius:11px;padding:12px;display:grid;gap:8px}
+#team h3{font-size:18px}#team ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+#team li,#me{display:flex;align-items:center;justify-content:space-between;gap:8px;overflow-wrap:anywhere}
+#team form{display:flex;gap:8px}#team input{min-height:42px;border:1px solid var(--line);border-radius:9px;background:var(--bg);padding:4px 12px;width:100%}
+#team p{margin:0;font-size:14px}#team form button{background:var(--red);color:var(--onred)}
+#me{font-size:14px}#me button{border:1px solid var(--line)}
+</style>
+<section id="team" hidden><h3>מי יכול להיכנס</h3><p>רק חשבונות שמופיעים כאן, וחשבון הניהול שלך, יכולים להגריל ולערוך.</p><ul id="team-list"></ul><form id="team-add"><input type="email" id="team-mail" dir="ltr" required placeholder="name@gmail.com" aria-label="כתובת מייל להוספה" autocomplete="off"><button>הוסף</button></form></section>
+<div id="me"><bdi dir="ltr" id="me-mail"></bdi><button id="logout">יציאה</button></div>
+</main>
+</div>
+<div id="toast" role="status" hidden><span></span><button>בטל</button></div>
+<script>
+{
+// ----- הרשימה הקבועה. meal = מאכל, fruit + sweet = קינוח
+const BASE={
+meal:`רוטב סויה|חרדל|קטשופ|טחינה|שמן זית|פפריקה|פלפל שחור|אורגנו|קארי|זעתר|כורכום|שומשום|טיפה חריף|שמנת לבישול|ריקוטה|פירורי לחם|בצק עלים|בצק פילו|שמרים|מיונז|לימון|דבש|בוטנים|יוגורט|טופו רך|סולת|גבינה צהובה/מוצרלה|בולגרית|צ׳דר|פרמזן|פטריות|תפוחי אדמה|בטטה|בצל לבן/סגול|בצל ירוק|שום|עגבניות|מלפפון|חסה|תרד|בזיליקום|גמבה|קישוא|חציל|כרובית|ברוקולי|תירס|אפונה|שעועית ירוקה|אבוקדו|זיתים|כרוב|אורז|פסטה|קוסקוס|פתיתים|כרישה|שעועית|חומוס|צנון/סלק/קולורבי|סלרי|דלעת/דלורית|אצות|ביצים`,
+fruit:`תפוז|תות|בננות|תפוחים|אגסים|פסיפלורה|מנגו|פטל|דובדבן|ענבים|ליצ׳י|אבטיח|מלון|אננס|אפרסמון|שזיף|קיווי|שסק|משמש|נקטרינה|אפרסק|סברס|רימון|קלמטינה|פרי הדרקון|תפוח ירוק|ליים|אוכמניות|פומלה/פומלית|תמרים`,
+sweet:`שוקולד חלב|שוקולד מריר|שוקולד לבן|נענע|עוגיות (אוריאו, לוטוס, ביסקוויטים)|ממרח|מרשמלו|ג׳לטין/אגר אגר|קוקוס|סוכריות קופצות|פקנים|ריבת חלב|חלב מרוכז|מייפל|קקאו|וניל|קפה|שיבולת שועל|קדאיף|שוקולד צ׳יפס|קורנפלקס|אבקת סחלב|קליפות הדר|שמנת מתוקה|גבינה לבנה|אבקת פודינג וניל|פירורי לחם|בצק פילו|בצק עלים|שמרים|אגוזי לוז|פיסטוק|לימון/גרידת לימון|חמאת אגוזים|סולת|קמח שקדים|סוכריות לעיצוב|רוטב באטרסקוץ|כרמל לעיס|שוקולד בלונדיני|קינדר|חלמון|חלבון|צמר גפן מתוק|קולה|סוכריות קשות|גלידה|יוגורט|חלב`};
+const base=[];
+for(const k in BASE)for(const name of BASE[k].split('|'))base.push({cat:k==='meal'?'meal':'sweet',name,fruit:k==='fruit',off:false,del:false});
+const PEOPLE=[['tamar','תמר'],['ilai','עילי']],CATS=[['meal','מאכל'],['sweet','קינוח'],['fate','גורל']],LABEL={meal:'מאכל',sweet:'קינוח'};
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
+const norm=s=>s.trim().replace(/\s+/g,' ').replace(/['’`]/g,'׳');
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+// מזהה קבוע לכל מרכיב לפי הקטגוריה והשם, כדי ששינוי סדר הרשימה לא ישבש שינויים שמורים
+const idOf=(cat,name)=>{let a=5381,b=52711;for(const c of cat+':'+norm(name)){const n=c.codePointAt();a=(a*33^n)>>>0;b=(b*31^n)>>>0}return 'i'+a.toString(36)+b.toString(36)};
+
+const pref=load('gm-pref',{mode:'both',cat:'fate',each:{tamar:'fate',ilai:'fate'}});
+let recs=load('gm-recs',{}),over=new Map(),db=null,canWrite=false,status='טוען את הרשימה המשותפת...';
+let sel={},busy=false,arm=false,view='draw',tab='meal',turn=0,undo=null,toastT,armT;
+
+const all=()=>{const m=new Map(base.map(x=>[idOf(x.cat,x.name),x]));for(const[id,x]of over)m.set(id,x);return[...m].map(([id,x])=>({...x,id})).filter(x=>!x.del)};
+const pool=cat=>all().filter(x=>x.cat===cat&&!(x.fruit&&x.off)).map(x=>x.name);
+const rnd=n=>{const lim=Math.floor(2**32/n)*n,u=new Uint32Array(1);do crypto.getRandomValues(u);while(u[0]>=lim);return u[0]%n};
+const pick=(arr,n)=>{arr=[...arr];const out=[];while(out.length<n&&arr.length)out.push(arr.splice(rnd(arr.length),1)[0]);return out};
+const drawn=id=>recs[id]?.items?.length>0;
+const curMode=()=>{const r=PEOPLE.map(p=>recs[p[0]]).find(r=>r?.items?.length);return r?r.mode:pref.mode};
+
+const saveRec=(id,r)=>{r.at=Math.max(Date.now(),(recs[id]?.at||0)+1);recs[id]=r;keep('gm-recs',recs);
+ if(db&&canWrite)db.doc('challenge/'+id).set(r).catch(()=>toast('התוצאה נשמרה רק בטלפון הזה'))};
+
+const seg=(el,opts,val,dis)=>el.innerHTML=opts.map(([k,l])=>`<button type="button" data-k="${k}" aria-pressed="${k===val}" ${dis?'disabled':''}>${l}</button>`).join('');
+const render=()=>{
+ const m=curMode(),any=PEOPLE.some(p=>drawn(p[0]));
+ seg($('mode'),[['both','לשניים'],['single','ליחיד']],m,busy);$('mode').hidden=any;
+ seg($('cat'),CATS,pref.cat,busy);
+ $('cat').hidden=$('go').hidden=m!=='both'||any;$('go').disabled=busy;$('go').textContent=busy?'מגריל...':'הגרל';
+ $('hint').textContent=any?'מותר להחליף מרכיב אחד: מסמנים ולוחצים "החלף".':m==='single'?'כל אחד בוחר ומגריל לעצמו.':'';$('hint').hidden=!$('hint').textContent;
+ $('new').hidden=!any;$('new').disabled=busy;$('new').textContent=arm?'למחוק את התוצאות? לחיצה נוספת לאישור':'אתגר חדש';
+ $('people').innerHTML=PEOPLE.map(([id,name])=>{const r=recs[id],d=drawn(id);
+  let h=`<article class="p" data-p="${id}"><header><h2>${name}</h2>${d?`<span class="tag">${LABEL[r.cat]||''}</span>`:''}</header>`;
+  if(!d&&m==='single')h+=`<div class="seg" data-each>${CATS.map(([k,l])=>`<button data-k="${k}" aria-pressed="${pref.each[id]===k}" ${busy?'disabled':''}>${l}</button>`).join('')}</div><button class="go" data-go ${busy?'disabled':''}>הגרל ל${name}</button>`;
+  h+='<ul>'+(d?r.items.map((x,i)=>`<li><button class="ing" data-i="${i}" aria-pressed="${sel[id]===i}" ${r.swap||busy?'disabled':''}>${esc(x)}${r.swap&&r.swap.i===i?`<small>במקום ${esc(r.swap.from)}</small>`:''}</button></li>`).join(''):'<li class="empty"></li>'.repeat(3))+'</ul>';
+  if(d)h+=r.swap?'<button class="swap" disabled>ההחלפה נוצלה</button>':`<button class="swap" data-swap ${sel[id]==null||busy?'disabled':''}>החלף</button>`;
+  return h+'</article>'}).join('')};
+
+const spin=done=>{busy=true;render();turn+=2160+rnd(360);$('wheel').style.transform=`rotate(${turn}deg)`;
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;
+ setTimeout(()=>{busy=false;done();render();$('people').scrollIntoView({behavior:still?'auto':'smooth',block:'nearest'})},3250)};
+const draw=(ids,cat,mode)=>{if(busy||ids.some(drawn))return;
+ const plan=ids.map(id=>{const c=cat(id);return[id,c==='fate'?['meal','sweet'][rnd(2)]:c]});
+ if(plan.some(([,c])=>pool(c).length<3))return toast('צריך לפחות שלושה מרכיבים פעילים ברשימה');
+ spin(()=>{for(const[id,c]of plan)if(!drawn(id)){sel[id]=null;saveRec(id,{mode,cat:c,items:pick(pool(c),3),swap:null})}})};
+
+const savePref=()=>keep('gm-pref',pref);
+$('mode').onclick=e=>{const k=e.target.dataset.k;if(k){pref.mode=k;savePref();render()}};
+$('cat').onclick=e=>{const k=e.target.dataset.k;if(k){pref.cat=k;savePref();render()}};
+$('go').onclick=()=>draw(PEOPLE.map(p=>p[0]),()=>pref.cat,'both');
+$('new').onclick=()=>{clearTimeout(armT);if(!arm){arm=true;armT=setTimeout(()=>{arm=false;render()},4000);return render()}
+ arm=false;sel={};for(const[id]of PEOPLE)saveRec(id,{mode:pref.mode,cat:null,items:[],swap:null});render();scrollTo({top:0})};
+$('people').onclick=e=>{const b=e.target.closest('button'),id=e.target.closest('[data-p]')?.dataset.p;if(!b||!id||busy)return;
+ if(b.dataset.k){pref.each[id]=b.dataset.k;savePref();render()}
+ else if('go'in b.dataset)draw([id],()=>pref.each[id],'single');
+ else if(b.dataset.i){const i=+b.dataset.i;sel[id]=sel[id]===i?null:i;render()}
+ else if('swap'in b.dataset){const r=recs[id],i=sel[id];if(!r||r.swap||i==null)return;
+  const n=pick(pool(r.cat).filter(x=>!r.items.includes(x)),1)[0];if(!n)return toast('אין מרכיב אחר להחלפה');
+  const items=[...r.items],from=items[i];items[i]=n;sel[id]=null;saveRec(id,{...r,items,swap:{i,from}});render()}};
+
+// ----- רשימת המרכיבים
+const row=x=>`<li class="${x.fruit&&x.off?'off':''}" data-id="${esc(x.id)}"><span>${esc(x.name)}</span>${x.fruit?(canWrite?`<button class="sea" aria-pressed="${!!x.off}">לא בעונה</button>`:x.off?'<b class="sea">לא בעונה</b>':''):''}${canWrite?`<button class="del" aria-label="מחק את ${esc(x.name)}">מחק</button>`:''}</li>`;
+const renderList=()=>{
+ seg($('tab'),CATS.slice(0,2),tab);$('add').hidden=!canWrite;$('add-fl').hidden=tab!=='sweet';$('note').textContent=status;$('note').hidden=!status;
+ const q=norm($('find').value),xs=all().filter(x=>x.cat===tab&&x.name.includes(q)).sort((a,b)=>a.name.localeCompare(b.name,'he'));
+ const part=(t,l)=>l.length?`<h3>${t} (${l.length})</h3><ul>${l.map(row).join('')}</ul>`:'';
+ $('list').innerHTML=tab==='sweet'?part('פירות',xs.filter(x=>x.fruit))+part('כל השאר',xs.filter(x=>!x.fruit)):part('מרכיבים למאכל',xs);
+ if(!xs.length)$('list').textContent='לא נמצאו מרכיבים.'};
+const put=async(x,msg,back)=>{const{id,...d}=x,old=over.get(id);over.set(id,d);renderList();
+ try{await db.doc('items/'+id).set(d);if(msg)toast(msg,back)}
+ catch{old?over.set(id,old):over.delete(id);renderList();toast('השינוי לא נשמר. בדקו את החיבור ואת הרשאת העריכה.')}};
+$('tab').onclick=e=>{const k=e.target.dataset.k;if(k){tab=k;renderList()}};
+$('find').oninput=renderList;
+$('list').onclick=e=>{const b=e.target.closest('button'),x=b&&all().find(x=>x.id===b.closest('li').dataset.id);if(!x||!canWrite)return;
+ if(b.className==='sea')put({...x,off:!x.off});
+ else put({...x,del:true},`"${x.name}" נמחק`,()=>put(x))};
+$('add').onsubmit=e=>{e.preventDefault();const name=norm($('add-name').value);if(!name||!canWrite)return;
+ if(all().some(x=>x.cat===tab&&norm(x.name)===name))return toast('המרכיב כבר ברשימה');
+ put({id:idOf(tab,name),cat:tab,name,fruit:tab==='sweet'&&$('add-fruit').checked,off:false,del:false},`"${name}" נוסף`);$('add-name').value='';$('add-fruit').checked=false};
+const toast=(t,back)=>{clearTimeout(toastT);undo=back;$('toast').firstElementChild.textContent=t;$('toast').lastElementChild.hidden=!back;$('toast').hidden=false;toastT=setTimeout(()=>$('toast').hidden=true,6000)};
+$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;undo?.()};
+
+let inside=false;
+const show=v=>{if(!inside)return;view=v;for(const k of['draw','items']){$('v-'+k).hidden=k!==v;$('nav-'+k).setAttribute('aria-pressed',k===v)}if(v==='items')renderList()};
+const route=()=>show(location.hash==='#items'?'items':'draw');
+$('nav-draw').onclick=()=>{location.hash='draw';show('draw')};$('nav-items').onclick=()=>{location.hash='items';show('items')};
+addEventListener('hashchange',route);
+
+// ----- הגלגל
+const art=[
+'<circle r="13" cy="1" fill="#d92b3f"/><path d="M-9-8 0-6 9-8 3-3 0 3-3-3Z" fill="#3f7d3a"/>',
+'<path d="M-9-2 0 17 9-2Z" fill="#d9954a"/><circle cy="-6" r="11" fill="#ff9fb5"/><circle cx="3" cy="-14" r="3" fill="#c81f3a"/>',
+'<path d="M-5 0h10l2 13H-7Z" fill="#f3dfc0"/><path d="M-15 2a15 14 0 0 1 30 0Z" fill="#9c5b3b"/><circle cx="-5" cy="-5" r="2.5" fill="#f3dfc0"/><circle cx="5" cy="-6" r="2" fill="#f3dfc0"/>',
+'<path d="M0 15C-14 5-14-8-6-9q6-1 6 2 0-3 6-2C14-8 14 5 0 15Z" fill="#e0263f"/><path d="M-8-9 0-13 8-9 0-5Z" fill="#3f7d3a"/><g fill="#ffe08a"><circle cx="-5" cy="0" r="1.2"/><circle cx="4" cy="-1" r="1.2"/><circle cy="6" r="1.2"/></g>',
+'<path d="M-15 9V0L11-10q4 4 4 10v9Z" fill="#ffc62e"/><path d="M-15 0 11-10q4 4 4 10Z" fill="#ffe08a"/><circle cx="-6" cy="5" r="2.4" fill="#e09a12"/><circle cx="5" cy="4" r="3" fill="#e09a12"/>',
+'<circle r="14" fill="#d9954a"/><circle r="12" fill="#7a2f5f"/><circle r="4.5" fill="#fff3d6"/><g stroke="#ffcd38" stroke-width="2" stroke-linecap="round"><path d="M-8-3v-2M7 5l2 1M-3 8l-2 1M4-8l2 1"/></g>',
+'<path d="M-3-12C10-14 12 12 3 15-10 16-12-6-3-12Z" fill="#5f2a78"/><path d="M-8-10q6-8 12 0l-3 4-4-2-4 2Z" fill="#3f7d3a"/>',
+'<rect x="-11" y="-14" width="22" height="28" rx="2" fill="#5b2a1c"/><path d="M0-14V0M-11-5H11" stroke="#8a4a33" stroke-width="2"/><path d="M-13 1H13V15H-13Z" fill="#c81f3a"/>'];
+const cols=['#fff3d6','#ef5b3c','#ffb3c1','#fff3d6','#7fc4b8','#fff3d6','#ffb3c1','#7fc4b8'];
+$('wheel').innerHTML='<circle r="108" fill="#35102e"/>'+art.map((a,i)=>`<g transform="rotate(${i*45})"><path d="M0 0-38.3-92.4A100 100 0 0 1 38.3-92.4Z" fill="${cols[i]}" stroke="#35102e" stroke-width="2"/><g transform="translate(0 -66) scale(1.25)">${a}</g></g>`).join('')+Array.from({length:16},(_,i)=>`<circle r="2.4" cy="-104" transform="rotate(${i*22.5+11.25})" fill="#ffcd38"/>`).join('')+'<circle r="19" fill="#35102e"/><circle r="12" fill="#ffcd38"/>';
+
+render();
+
+// ----- כניסה ושמירה משותפת (fb.js עוטף את Firebase)
+const say=t=>{status=t;if(view==='items')renderList()};
+const gate=(msg,login,sw)=>{inside=false;for(const k of['v-draw','v-items','nav'])$(k).hidden=true;$('gate').hidden=false;$('gate-msg').textContent=msg;$('login').hidden=!login;$('switch').hidden=!sw};
+let stops=[];
+const enter=(fb,user)=>{
+ stops.forEach(f=>f());stops=[];db=fb;canWrite=true;inside=true;$('gate').hidden=true;$('nav').hidden=false;$('me-mail').textContent=user.email;$('team').hidden=true;
+ render();route();
+ stops.push(fb.collection('items').onSnapshot(s=>{
+  const m=new Map();for(const x of s.docs){const v=x.data();if(v&&typeof v.name==='string'&&(v.cat==='meal'||v.cat==='sweet'))m.set(x.id,{cat:v.cat,name:v.name,fruit:!!v.fruit,off:!!v.off,del:!!v.del})}
+  over=m;say('')},()=>say('אין כרגע חיבור לרשימה המשותפת.')));
+ for(const[id]of PEOPLE)stops.push(fb.doc('challenge/'+id).onSnapshot(s=>{if(!s.exists)return;const r=s.data();
+  if(!r||!Array.isArray(r.items)||(recs[id]?.at||0)>=r.at)return;
+  recs[id]={mode:r.mode==='single'?'single':'both',cat:r.cat,items:r.items.map(String),swap:r.swap||null,at:r.at};sel[id]=null;keep('gm-recs',recs);render()},()=>{}));
+ // רק לחשבון הניהול מותר לקרוא את הרשימה הזו, לכן הצלחה פירושה הרשאת ניהול
+ stops.push(fb.collection('members').onSnapshot(s=>{$('team').hidden=false;
+  $('team-list').innerHTML=s.docs.map(x=>`<li><bdi dir="ltr">${esc(x.id)}</bdi><button class="del" data-m="${esc(x.id)}">הסר</button></li>`).join('')||'<li>עוד לא נוספו חשבונות.</li>'},()=>{$('team').hidden=true}));
+};
+$('team-add').onsubmit=e=>{e.preventDefault();const m=$('team-mail').value.trim().toLowerCase();if(!m)return;
+ db.doc('members/'+m).set({added:Date.now()}).then(()=>toast('החשבון אושר'),()=>toast('ההוספה נכשלה'));$('team-mail').value=''};
+$('team-list').onclick=e=>{const m=e.target.dataset.m;if(m)db.doc('members/'+m).delete().then(()=>toast('החשבון הוסר'),()=>toast('ההסרה נכשלה'))};
+import('./fb.js').then(({fb})=>{
+ $('login').onclick=()=>fb.login().catch(e=>{if(!/popup-closed|cancelled/.test(e.code||''))$('gate-msg').textContent='הכניסה לא הצליחה. נסו שוב.'});
+ $('logout').onclick=$('switch').onclick=()=>fb.logout();
+ fb.onUser(async u=>{
+  if(!u){stops.forEach(f=>f());stops=[];return gate('נכנסים פעם אחת עם חשבון, והטלפון זוכר.',true,false)}
+  gate('בודק הרשאה...');
+  const ok=await fb.allowed(u);
+  if(ok)enter(fb,u);else gate(`החשבון \u2066${u.email}\u2069 עוד לא אושר. בקשו להוסיף אותו, ואז היכנסו שוב.`,false,true);
+ });
+}).catch(()=>gate('לא הצלחתי לטעון את האפליקציה. בדקו את החיבור לאינטרנט ורעננו.'));
+if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
