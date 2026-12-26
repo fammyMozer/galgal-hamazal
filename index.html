@@ -38,7 +38,8 @@ header .seg button{padding-inline:12px}
 #top{display:grid;gap:18px;justify-items:center}
 #wheelbox{position:relative;width:148px;margin-top:6px;aspect-ratio:1}
 #wheel{width:100%;height:100%;display:block;transition:transform 3.2s cubic-bezier(.2,.75,.15,1)!important}
-#idle{width:100%;height:100%;animation:idle 45s linear infinite}
+#idle{width:100%;height:100%;animation:idle 30s linear infinite!important}
+.rim{fill:light-dark(#35102e,#8a4a7c)}
 @keyframes idle{to{transform:rotate(360deg)}}
 #pin{position:absolute;top:-7px;left:50%;width:18px;margin-left:-9px}
 #ctl{width:100%;max-width:360px;display:grid;gap:10px}
@@ -50,7 +51,7 @@ header .seg button{padding-inline:12px}
 <nav class="seg" id="nav" hidden aria-label="מסכים"><button id="nav-draw" aria-pressed="true">הגרלה</button><button id="nav-items" aria-pressed="false">מרכיבים</button></nav></header>
 <style>
 #gate{display:grid;justify-items:center;gap:14px;text-align:center;padding-top:9vh}
-#gate img{width:148px;height:148px;animation:idle 45s linear infinite}
+#gate img{width:148px;height:148px;animation:idle 30s linear infinite!important}
 #gate p{margin:0;max-width:320px}
 </style>
 <main id="gate"><img src="icons/wheel.svg" alt=""><p id="gate-msg" role="status">טוען...</p><button class="go" id="login" hidden>כניסה עם <bdi dir="ltr">Google</bdi></button><button id="switch" hidden>החלפת חשבון</button></main>
@@ -227,7 +228,7 @@ const art=[
 '<path d="M-3-12C10-14 12 12 3 15-10 16-12-6-3-12Z" fill="#5f2a78"/><path d="M-8-10q6-8 12 0l-3 4-4-2-4 2Z" fill="#3f7d3a"/>',
 '<rect x="-11" y="-14" width="22" height="28" rx="2" fill="#5b2a1c"/><path d="M0-14V0M-11-5H11" stroke="#8a4a33" stroke-width="2"/><path d="M-13 1H13V15H-13Z" fill="#c81f3a"/>'];
 const cols=['#fff3d6','#ef5b3c','#ffb3c1','#fff3d6','#7fc4b8','#fff3d6','#ffb3c1','#7fc4b8'];
-$('wheel').innerHTML='<circle r="108" fill="#35102e"/>'+art.map((a,i)=>`<g transform="rotate(${i*45})"><path d="M0 0-38.3-92.4A100 100 0 0 1 38.3-92.4Z" fill="${cols[i]}" stroke="#35102e" stroke-width="2"/><g transform="translate(0 -66) scale(1.25)">${a}</g></g>`).join('')+Array.from({length:16},(_,i)=>`<circle r="2.4" cy="-104" transform="rotate(${i*22.5+11.25})" fill="#ffcd38"/>`).join('')+'<circle r="19" fill="#35102e"/><circle r="12" fill="#ffcd38"/>';
+$('wheel').innerHTML='<circle class="rim" r="108"/>'+art.map((a,i)=>`<g transform="rotate(${i*45})"><path d="M0 0-38.3-92.4A100 100 0 0 1 38.3-92.4Z" fill="${cols[i]}" stroke="#35102e" stroke-width="2"/><g transform="translate(0 -66) scale(1.25)">${a}</g></g>`).join('')+Array.from({length:16},(_,i)=>`<circle r="2.4" cy="-104" transform="rotate(${i*22.5+11.25})" fill="#ffcd38"/>`).join('')+'<circle r="19" fill="#35102e"/><circle r="12" fill="#ffcd38"/>';
 
 render();
 
